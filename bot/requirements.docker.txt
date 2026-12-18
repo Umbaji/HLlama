@@ -13,6 +13,8 @@
 
 # --- web layer -------------------------------------------------------------
 flask
+# The production server (gunicorn.conf.py); Flask's own is for development.
+gunicorn==23.0.0
 python-dotenv
 requests
 
