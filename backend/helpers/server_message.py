@@ -127,6 +127,7 @@ STATUS_CODES = {
         "LOGIN_THROTTLE_UNAVAILABLE",
         "HEALTH_LOOKUP_UNAVAILABLE",
         "MFA_UNAVAILABLE",
+        "MONITORING_UNAVAILABLE",
     ],
 }
 logger = logging.getLogger(__name__)

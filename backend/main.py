@@ -26,6 +26,7 @@ from services.retention import retention_loop
 from services.embeddings import embedding_sweep_loop
 from services.knowledge_ingestion import ingest_and_report
 from runtime.response_context import ResponseContextMiddleware
+from runtime.security_headers import SecurityHeadersMiddleware
 from runtime.api_docs import api_docs_urls
 from schemas.common import ServerMessage
 from routes import (
@@ -162,7 +163,11 @@ async def standardize_non_json_errors(
     call_next: RequestResponseEndpoint,
 ) -> Response:
     response = await call_next(_request)
-    if response.status_code < 400 or response.media_type == "application/json":
+    # call_next hands back a streaming wrapper whose media_type is always
+    # None: read the header, or every JSON error envelope (a 503, a 429 with
+    # its retry delay) was rebuilt here into a bare 500.
+    content_type = response.headers.get("content-type", "")
+    if response.status_code < 400 or content_type.startswith("application/json"):
         return response
     return _http_error_response(response.status_code)
 
@@ -280,6 +285,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+# Added last, so it wraps every other layer: the error envelopes rebuilt by
+# standardize_non_json_errors and the CORS answers carry the headers too.
+app.add_middleware(SecurityHeadersMiddleware)
 
 # Assets of the consent page. Mounted rather than inlined so the page can be
 # served under a strict Content-Security-Policy.
