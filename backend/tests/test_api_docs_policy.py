@@ -31,8 +31,8 @@ def test_environment_rejects_unknown_values() -> None:
         Settings(
             DATABASE_URL="sqlite://",
             SECRET_KEY="test-secret",
-            PSEUDO_ID_SECRET="test-pseudo-secret",
-            CONSENT_TOKEN_SECRET="test-consent-secret",
+            PSEUDO_ID_SECRET="test-pseudo-secret-with-at-least-32-bytes",
+            CONSENT_TOKEN_SECRET="test-consent-secret-with-at-least-32-bytes",
             ENVIRONMENT="prod",
         )
 
@@ -41,8 +41,8 @@ def test_docs_configuration_defaults_closed() -> None:
     configured = Settings(
         DATABASE_URL="sqlite://",
         SECRET_KEY="test-secret",
-        PSEUDO_ID_SECRET="test-pseudo-secret",
-        CONSENT_TOKEN_SECRET="test-consent-secret",
+        PSEUDO_ID_SECRET="test-pseudo-secret-with-at-least-32-bytes",
+        CONSENT_TOKEN_SECRET="test-consent-secret-with-at-least-32-bytes",
     )
 
     assert configured.ENVIRONMENT == "production"

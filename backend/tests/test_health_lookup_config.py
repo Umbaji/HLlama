@@ -9,8 +9,8 @@ def test_auth_flag_accepts_only_exact_boolean_values(flag: bool | str) -> None:
     configured = Settings(
         DATABASE_URL="sqlite://",
         SECRET_KEY="test-secret",
-        PSEUDO_ID_SECRET="test-pseudo-secret",
-        CONSENT_TOKEN_SECRET="test-consent-secret",
+        PSEUDO_ID_SECRET="test-pseudo-secret-with-at-least-32-bytes",
+        CONSENT_TOKEN_SECRET="test-consent-secret-with-at-least-32-bytes",
         HEALTH_LOOKUP_AUTH_REQUIRED=flag,
     )
 
@@ -23,7 +23,7 @@ def test_nearest_budget_rejects_values_outside_its_bound(limit: int) -> None:
         Settings(
             DATABASE_URL="sqlite://",
             SECRET_KEY="test-secret",
-            PSEUDO_ID_SECRET="test-pseudo-secret",
-            CONSENT_TOKEN_SECRET="test-consent-secret",
+            PSEUDO_ID_SECRET="test-pseudo-secret-with-at-least-32-bytes",
+            CONSENT_TOKEN_SECRET="test-consent-secret-with-at-least-32-bytes",
             HEALTH_NEAREST_RATE_LIMIT_PER_MINUTE=limit,
         )
