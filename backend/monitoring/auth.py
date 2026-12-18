@@ -22,10 +22,12 @@ _header = APIKeyHeader(name="X-Monitoring-Key", auto_error=False)
 def verify_monitoring_key(api_key: str | None = Security(_header)) -> bool:
     expected = env_str("MONITORING_API_KEY") or None
     if not expected:
-        raise ServerMessageException(
-            "SERVER_ERROR", meta={"detail": "MONITORING_API_KEY not configured"}
-        )
+        # A missing key is a deployment fault, not a crash: 503 says the
+        # endpoint is not available here, and names nothing of the setup.
+        raise ServerMessageException("MONITORING_UNAVAILABLE", status=503)
     # Constant time: the comparison itself must not leak the key.
-    if not api_key or not hmac.compare_digest(api_key, expected):
-        raise ServerMessageException("UNAUTHORIZED_ACCESS")
+    if not api_key or not hmac.compare_digest(
+        api_key.encode("utf-8"), expected.encode("utf-8")
+    ):
+        raise ServerMessageException("UNAUTHORIZED_ACCESS", status=401)
     return True

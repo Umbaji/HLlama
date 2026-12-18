@@ -180,7 +180,7 @@ pip-compile --generate-hashes --strip-extras --resolver=backtracking --output-fi
 Create your `.env` file (see `.env.example`):
 
 ```env
-DATABASE_URL=postgresql+psycopg://user:password@localhost:5432/hllama_dev
+DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/hllama
 SECRET_KEY=a-strong-jwt-secret
 GOOGLE_API_KEY=your_google_api_key_here
 BOT_API_KEY=your_shared_bot_key
@@ -204,10 +204,10 @@ backend replicas. Never commit `ADMIN_LOGIN_BUCKET_KEY` into a checked-in
 values file or print it in logs. If the key is missing or the counter store is
 unavailable, login fails closed with `LOGIN_THROTTLE_UNAVAILABLE`.
 
-Health lookup authentication is staged off by default. The bot sends
-`X-Bot-Api-Key` for nearest-place and geocoding requests. Keep
-`HEALTH_LOOKUP_AUTH_REQUIRED=false` until the deployed bot has been verified;
-then enable it to require the header and activate the shared PostgreSQL budgets.
+Health lookup authentication is on by default (`HEALTH_LOOKUP_AUTH_REQUIRED=true`):
+`/api/nearest/{category}` and `/api/geocode` spend the server's Google key, so
+they require `X-Bot-Api-Key`, which the bot sends on both, and draw on the
+shared PostgreSQL budgets. Set it to `false` only to debug locally without a key.
 Defaults are 120 nearest lookups/minute and 30 geocoding calls/minute, with
 bounded configuration ranges. Database limiter failures return 503 without
 calling Google. Never place `BOT_API_KEY` in URLs or logs.

@@ -183,8 +183,8 @@ def test_mfa_flags_reject_noncanonical_values(value: str | int) -> None:
             {
                 "DATABASE_URL": "sqlite://",
                 "SECRET_KEY": "test",
-                "PSEUDO_ID_SECRET": "pseudo",
-                "CONSENT_TOKEN_SECRET": "consent",
+                "PSEUDO_ID_SECRET": "p" * 32,
+                "CONSENT_TOKEN_SECRET": "c" * 32,
                 "ADMIN_MFA_REQUIRED": value,
             }
         )
