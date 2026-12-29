@@ -120,11 +120,11 @@ describe("statistics", () => {
 });
 
 describe("CSV exports", () => {
-  let click: ReturnType<typeof vi.fn>;
+  let click: ReturnType<typeof vi.fn<() => void>>;
   beforeEach(() => {
     URL.createObjectURL = vi.fn(() => "blob:export");
     URL.revokeObjectURL = vi.fn();
-    click = vi.fn();
+    click = vi.fn<() => void>();
     vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(click);
   });
   afterEach(() => vi.restoreAllMocks());

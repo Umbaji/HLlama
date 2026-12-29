@@ -33,6 +33,16 @@ RUN pip install --no-cache-dir --upgrade pip \
  && pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch \
  && pip install --no-cache-dir -r requirements.docker.txt
 
+# The process never runs as root (pentest H-04). uid 10001 is the one the Helm
+# chart already runs the pod as. The model folders are created for it before
+# the downloads, which then run as that user: the files are its own without a
+# chown that would copy the ~1 GB of weights into another layer.
+RUN groupadd --system --gid 10001 app \
+ && useradd --system --uid 10001 --gid app --create-home --home-dir /home/app --shell /usr/sbin/nologin app \
+ && mkdir -p /opt/hf /opt/cache /opt/piper-voices \
+ && chown app:app /opt/hf /opt/cache /opt/piper-voices
+USER 10001:10001
+
 # Bake the speech models into the image. Downloaded at first use they cost
 # ~460MB (Whisper) plus the VITS weights on every cold start, which showed up as
 # 30s+ of latency on the first voice note after each new revision, and made the
@@ -67,14 +77,18 @@ RUN set -eux; \
     python -c "import urllib.request,os,sys; b=os.environ['PIPER_VOICE_DIR']; v=os.environ['PIPER_VOICE']; base=sys.argv[1]; [urllib.request.urlretrieve(f'{base}/{v}{ext}?download=true', os.path.join(b, v+ext)) for ext in ('.onnx', '.onnx.json')]" "$base"; \
     ls -la "$PIPER_VOICE_DIR"
 
-# Copy app code last (changes here don't reinstall deps)
+# Copy app code last (changes here don't reinstall deps). It stays owned by
+# root, read-only to the process.
+USER root
 COPY . /app
 
-# Ensure data directory exists for TTS outputs
-RUN mkdir -p /app/data
+# data/ receives the voice notes, in and out: the one folder under /app the
+# process writes to.
+RUN mkdir -p /app/data && chown app:app /app/data
+USER 10001:10001
 
-# Expose your API port
 EXPOSE 8000
 
-# Start your app
-CMD ["python3", "run.py"]
+# gunicorn, not Flask's development server (pentest H-10). run.py stays the
+# entry point for local development.
+CMD ["gunicorn", "-c", "gunicorn.conf.py", "run:app"]

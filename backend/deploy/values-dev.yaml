@@ -12,7 +12,7 @@ image:
 env:
   ENVIRONMENT: "staging"
   API_DOCS_ENABLED: "false"
-  HEALTH_LOOKUP_AUTH_REQUIRED: "false"
+  HEALTH_LOOKUP_AUTH_REQUIRED: "true"
   HEALTH_NEAREST_RATE_LIMIT_PER_MINUTE: "120"
   HEALTH_GEOCODE_RATE_LIMIT_PER_MINUTE: "30"
   # The back office calls the API from the browser.

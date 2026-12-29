@@ -114,7 +114,11 @@ fine-tuned Llama ships with this repository today.
 python run.py
 ```
 
-The bot listens on `http://0.0.0.0:8000` (webhook at `/webhook`).
+`python run.py` is Flask's development server, for local work only: it listens
+on `http://127.0.0.1:8000` (webhook at `/webhook`), or on the address in
+`BOT_DEV_HOST` (the dev image sets `0.0.0.0`). The production image serves the
+same `run:app` with gunicorn (`gunicorn -c gunicorn.conf.py run:app`: one
+worker, threads), as uid 10001.
 
 ## Tests
 
@@ -174,7 +178,6 @@ bot/
 |   |   |-- conversation_scope.py   #   What HLlama answers, and what it declines
 |   |   |-- conversation_response.py#   Shapes the model's answer for WhatsApp
 |   |   |-- structured_response.py  #   The JSON schema the model must return
-|   |   |-- openai_service.py       #   Azure OpenAI call
 |   |   |-- elevenlabs_tts.py       #   French voice, with a local fallback
 |   |   |-- circuit_breaker.py      #   Stops calling a service that keeps failing
 |   |   |-- preferred_name.py       #   The name she asked to be called

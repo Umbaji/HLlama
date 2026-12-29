@@ -18,7 +18,7 @@ probe:
 env:
   ENVIRONMENT: "production"
   API_DOCS_ENABLED: "false"
-  HEALTH_LOOKUP_AUTH_REQUIRED: "false"
+  HEALTH_LOOKUP_AUTH_REQUIRED: "true"
   HEALTH_NEAREST_RATE_LIMIT_PER_MINUTE: "120"
   HEALTH_GEOCODE_RATE_LIMIT_PER_MINUTE: "30"
 
@@ -35,7 +35,7 @@ database:
   hostSecret: ""
   passwordSecret: ""
 
-# The image runs as root by default; any non-root uid can read /app.
+# The image runs as uid 10001 (Dockerfile USER), the same as below.
 securityContext:
   runAsUser: 10001
   runAsGroup: 10001

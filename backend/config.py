@@ -11,7 +11,9 @@ class Settings(BaseSettings):
     ADMIN_MFA_ENCRYPTION_KEY: SecretStr | None = None
     ADMIN_MFA_ENROLLMENT_ENABLED: bool = False
     ADMIN_MFA_REQUIRED: bool = False
-    HEALTH_LOOKUP_AUTH_REQUIRED: bool = False
+    # The geocode and nearest-place routes spend the server's Google key: they
+    # require the bot key and a shared budget unless explicitly turned off.
+    HEALTH_LOOKUP_AUTH_REQUIRED: bool = True
     HEALTH_NEAREST_RATE_LIMIT_PER_MINUTE: int = Field(default=120, ge=1, le=500)
     HEALTH_GEOCODE_RATE_LIMIT_PER_MINUTE: int = Field(default=30, ge=1, le=120)
     ENVIRONMENT: Literal["development", "test", "staging", "production"] = "production"
@@ -22,9 +24,11 @@ class Settings(BaseSettings):
     ALLOWED_ORIGINS: str = "http://localhost:3000"
     DEBUG: bool = False
     # No defaults on purpose: a publicly known value would let anyone derive
-    # pseudo_ids, decrypt stored numbers or forge consent links.
-    PSEUDO_ID_SECRET: str = Field(min_length=1)
-    CONSENT_TOKEN_SECRET: str = Field(min_length=1)
+    # pseudo_ids, decrypt stored numbers or forge consent links. At least 32
+    # characters (e.g. `openssl rand -hex 32`): a short value can be brute
+    # forced, and the API refuses to start with one.
+    PSEUDO_ID_SECRET: str = Field(min_length=32)
+    CONSENT_TOKEN_SECRET: str = Field(min_length=32)
     CONSENT_PAGE_BASE_URL: str = ""
     # The bot matches the confirmation message sent back from the consent page,
     # so this number must be the one the bot answers on.

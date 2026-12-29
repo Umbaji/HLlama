@@ -45,15 +45,23 @@ describe("apiClient", () => {
   });
 
   it("forgets the token and goes to the login page when the backend answers 401", async () => {
-    // jsdom cannot navigate: it reports the attempt on console.error, which
+    // jsdom cannot navigate, so the location is a stub: the call to replace()
     // is the proof that the redirect was asked for.
-    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    const replace = vi.fn();
+    vi.stubGlobal("location", {
+      pathname: "/fr/dashboard",
+      origin: "http://localhost",
+      replace,
+    });
     localStorage.setItem("admin_token", "expired");
     fakeApi(() => ({ status: 401, body: { status: 401, error: true, message: "UNAUTHORIZED", data: null, meta: testMeta } }));
-    await expect(fetchOverviewStats()).rejects.toMatchObject({ status: 401 });
-    expect(localStorage.getItem("admin_token")).toBeNull();
-    expect(String(consoleError.mock.calls[0]?.[0])).toContain("navigation");
-    consoleError.mockRestore();
+    try {
+      await expect(fetchOverviewStats()).rejects.toMatchObject({ status: 401 });
+      expect(localStorage.getItem("admin_token")).toBeNull();
+      expect(replace).toHaveBeenCalledWith(new URL("/fr/login", "http://localhost"));
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("keeps the pending MFA screen when a challenge code is rejected", async () => {
